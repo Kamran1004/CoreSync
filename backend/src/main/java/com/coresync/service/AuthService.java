@@ -23,22 +23,22 @@ public class AuthService {
     private final JwtUtils jwtUtils;
 
     /**
-     * 注册新用户
-     * 1. 校验邮箱是否已被注册
+     * 注册新用户（手机号）
+     * 1. 校验手机号唯一性
      * 2. 创建 User 账号
      * 3. 创建 UserProfile 身体资料
      * 4. 生成 JWT Token 并返回
      */
     @Transactional
     public LoginResponse register(RegisterRequest request) {
-        // 检查邮箱是否已存在
-        if (userRepository.existsByEmail(request.getEmail())) {
-            throw new RuntimeException("该邮箱已被注册");
+        // 检查手机号是否已存在
+        if (userRepository.existsByPhone(request.getPhone())) {
+            throw new RuntimeException("该手机号已被注册");
         }
 
         // 创建用户账号
         User user = User.builder()
-                .email(request.getEmail())
+                .phone(request.getPhone())
                 .passwordHash(passwordEncoder.encode(request.getPassword()))
                 .build();
         user = userRepository.save(user);
@@ -56,32 +56,32 @@ public class AuthService {
         userProfileRepository.save(profile);
 
         // 生成 Token
-        String token = jwtUtils.generateToken(user.getId(), user.getEmail());
+        String token = jwtUtils.generateToken(user.getId(), user.getPhone());
 
         return LoginResponse.builder()
                 .token(token)
                 .user(LoginResponse.UserInfo.builder()
                         .id(user.getId())
-                        .email(user.getEmail())
+                        .phone(user.getPhone())
                         .profile(profile)
                         .build())
                 .build();
     }
 
     /**
-     * 用户登录
-     * 1. 根据邮箱查找用户
+     * 用户登录（手机号）
+     * 1. 根据手机号查找用户
      * 2. 校验密码
      * 3. 生成 JWT Token 并返回
      */
     public LoginResponse login(LoginRequest request) {
-        // 查找用户
-        User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new RuntimeException("邮箱或密码错误"));
+        // 根据手机号查找
+        User user = userRepository.findByPhone(request.getPhone())
+                .orElseThrow(() -> new RuntimeException("手机号或密码错误"));
 
         // 校验密码
         if (!passwordEncoder.matches(request.getPassword(), user.getPasswordHash())) {
-            throw new RuntimeException("邮箱或密码错误");
+            throw new RuntimeException("密码错误");
         }
 
         // 加载 profile
@@ -89,13 +89,13 @@ public class AuthService {
                 .orElse(null);
 
         // 生成 Token
-        String token = jwtUtils.generateToken(user.getId(), user.getEmail());
+        String token = jwtUtils.generateToken(user.getId(), user.getPhone());
 
         return LoginResponse.builder()
                 .token(token)
                 .user(LoginResponse.UserInfo.builder()
                         .id(user.getId())
-                        .email(user.getEmail())
+                        .phone(user.getPhone())
                         .profile(profile)
                         .build())
                 .build();

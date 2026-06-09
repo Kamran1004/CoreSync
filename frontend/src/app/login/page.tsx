@@ -15,7 +15,7 @@ import { Dumbbell } from "lucide-react";
 export default function LoginPage() {
   const router = useRouter();
   const auth = useAuth();
-  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -23,7 +23,7 @@ export default function LoginPage() {
     e.preventDefault();
     setLoading(true);
     try {
-      const result = await login({ email, password });
+      const result = await login({ phone, password });
       auth.login({ id: result.user.id, email: result.user.email, createdAt: "", profile: result.user.profile });
       toast.success("登录成功");
       router.push("/dashboard");
@@ -47,13 +47,13 @@ export default function LoginPage() {
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email">邮箱</Label>
+              <Label htmlFor="phone">手机号</Label>
               <Input
-                id="email"
-                type="email"
-                placeholder="your@email.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                id="phone"
+                type="tel"
+                placeholder="请输入手机号"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
                 required
               />
             </div>

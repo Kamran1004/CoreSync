@@ -164,12 +164,12 @@ export interface ApiResponse<T> {
 }
 
 export interface LoginRequest {
-  email: string;
+  phone: string;
   password: string;
 }
 
 export interface RegisterRequest {
-  email: string;
+  phone: string;
   password: string;
   gender: "MALE" | "FEMALE";
   age: number;

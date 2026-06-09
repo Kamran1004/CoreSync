@@ -30,7 +30,7 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
 
   // Step 1: 账号信息
-  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
 
@@ -43,8 +43,12 @@ export default function RegisterPage() {
   const [goal, setGoal] = useState<FitnessGoal>("BUILD_MUSCLE");
 
   const handleNext = () => {
-    if (!email || !password) {
-      toast.error("请填写邮箱和密码");
+    if (!phone.trim()) {
+      toast.error("请填写手机号");
+      return;
+    }
+    if (!password) {
+      toast.error("请填写密码");
       return;
     }
     if (password.length < 6) {
@@ -66,7 +70,7 @@ export default function RegisterPage() {
     setLoading(true);
     try {
       const result = await register({
-        email,
+        phone: phone.trim(),
         password,
         gender,
         age: parseInt(age),
@@ -124,13 +128,13 @@ export default function RegisterPage() {
             /* Step 1: 账号信息 */
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="email">邮箱</Label>
+                <Label htmlFor="phone">手机号</Label>
                 <Input
-                  id="email"
-                  type="email"
-                  placeholder="your@email.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  id="phone"
+                  type="tel"
+                  placeholder="请输入手机号"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
                   required
                 />
               </div>

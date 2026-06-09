@@ -8,9 +8,9 @@ import java.math.BigDecimal;
 @Data
 public class RegisterRequest {
 
-    @NotBlank(message = "邮箱不能为空")
-    @Email(message = "邮箱格式不正确")
-    private String email;
+    @NotBlank(message = "手机号不能为空")
+    @Size(min = 11, max = 20, message = "手机号长度应为 11-20 位")
+    private String phone;
 
     @NotBlank(message = "密码不能为空")
     @Size(min = 6, max = 100, message = "密码长度应为 6-100 个字符")

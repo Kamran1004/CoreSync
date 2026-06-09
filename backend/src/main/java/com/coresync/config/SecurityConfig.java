@@ -18,7 +18,6 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -29,27 +28,6 @@ public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
-    /**
-     * 从环境变量 CORS_ORIGINS 读取允许的前端域名
-     * 多个域名用逗号分隔，例如: "https://coresync.vercel.app,https://example.com"
-     */
-    private static List<String> getAllowedOrigins() {
-        List<String> origins = new ArrayList<>(List.of(
-                "http://localhost:3000",
-                "http://127.0.0.1:3000"
-        ));
-        String extra = System.getenv("CORS_ORIGINS");
-        if (extra != null && !extra.isBlank()) {
-            for (String origin : extra.split(",")) {
-                String trimmed = origin.trim();
-                if (!trimmed.isEmpty()) {
-                    origins.add(trimmed);
-                }
-            }
-        }
-        return origins;
-    }
-
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
@@ -58,12 +36,14 @@ public class SecurityConfig {
             .sessionManagement(session ->
                 session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                // 公开接口（无需认证）
+                // 公开 API 接口（无需认证）
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/food/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/exercise/**").permitAll()
-                // 其他所有接口需要认证
-                .anyRequest().authenticated()
+                // 其他所有 API 接口需要认证
+                .requestMatchers("/api/**").authenticated()
+                // 所有非 API 路径（前端页面、静态资源）公开访问
+                .anyRequest().permitAll()
             )
             .addFilterBefore(jwtAuthenticationFilter,
                     UsernamePasswordAuthenticationFilter.class);
@@ -85,7 +65,9 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(getAllowedOrigins());
+        // 使用 allowedOriginPatterns 通配模式，适配任何访问地址
+        //（前后端同源部署，不需要严格限制 Origin）
+        configuration.setAllowedOriginPatterns(List.of("*"));
         configuration.setAllowedMethods(Arrays.asList(
                 "GET", "POST", "PUT", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));

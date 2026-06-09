@@ -1,8 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // PWA 配置由 @ducanh2912/next-pwa 通过 withPWA 包装
-  // 这里放置其他 Next.js 配置
+  // 静态导出：打包为纯 HTML/CSS/JS，可直接放入 Spring Boot 的 static 目录
+  output: "export",
+  // 图片不使用 Next.js 优化（静态导出不支持）
+  images: {
+    unoptimized: true,
+  },
 };
 
 export default nextConfig;

@@ -17,8 +17,11 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true, length = 255)
+    @Column(nullable = true, unique = true, length = 255)
     private String email;
+
+    @Column(unique = true, length = 20)
+    private String phone;
 
     @Column(name = "password_hash", nullable = false, length = 255)
     private String passwordHash;

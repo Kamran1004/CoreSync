@@ -15,7 +15,7 @@ public class LoginResponse {
     @Builder
     public static class UserInfo {
         private Long id;
-        private String email;
+        private String phone;
         private UserProfile profile;
     }
 }
